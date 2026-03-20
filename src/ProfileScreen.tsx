@@ -40,6 +40,29 @@ const GRAVITY_ITEMS = [
 const GravityMode = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [bodies, setBodies] = useState<{ id: number; x: number; y: number; angle: number; url: string; label: string; width: number; height: number }[]>([]);
+  const [gyroEnabled, setGyroEnabled] = useState(false);
+  const engineRef = useRef<Matter.Engine | null>(null);
+
+  const toggleGyro = async () => {
+    if (gyroEnabled) {
+      setGyroEnabled(false);
+      return;
+    }
+
+    if (typeof (DeviceOrientationEvent as any).requestPermission === 'function') {
+      try {
+        const permissionState = await (DeviceOrientationEvent as any).requestPermission();
+        if (permissionState === 'granted') {
+          setGyroEnabled(true);
+        }
+      } catch (error) {
+        console.error('Gyroscope permission denied:', error);
+      }
+    } else {
+      // For non-iOS devices or older browsers
+      setGyroEnabled(true);
+    }
+  };
   
   useEffect(() => {
     if (!containerRef.current) return;
@@ -47,6 +70,7 @@ const GravityMode = () => {
     const { Engine, Render, Runner, Bodies, Composite, Events, Mouse, MouseConstraint } = Matter;
     
     const engine = Engine.create();
+    engineRef.current = engine;
     const world = engine.world;
     
     // Get container dimensions
@@ -71,6 +95,7 @@ const GravityMode = () => {
 
     // Create walls
     const ground = Bodies.rectangle(width / 2, height + 40, width, 100, { isStatic: true });
+    const ceiling = Bodies.rectangle(width / 2, -40, width, 100, { isStatic: true });
     const leftWall = Bodies.rectangle(-50, height / 2, 100, height, { isStatic: true });
     const rightWall = Bodies.rectangle(width + 50, height / 2, 100, height, { isStatic: true });
     
@@ -96,7 +121,7 @@ const GravityMode = () => {
       return body;
     });
 
-    Composite.add(world, [ground, leftWall, rightWall, mouseConstraint, ...imageBodies]);
+    Composite.add(world, [ground, ceiling, leftWall, rightWall, mouseConstraint, ...imageBodies]);
 
     const runner = Runner.create();
     Runner.run(runner, engine);
@@ -116,10 +141,33 @@ const GravityMode = () => {
 
     Events.on(engine, 'afterUpdate', updateState);
 
+    const handleOrientation = (event: DeviceOrientationEvent) => {
+      if (!engineRef.current) return;
+      
+      const gravity = engineRef.current.world.gravity;
+      const { beta, gamma } = event;
+
+      if (beta !== null && gamma !== null) {
+        // Map orientation to gravity
+        // beta: -180 to 180 (front/back tilt)
+        // gamma: -90 to 90 (left/right tilt)
+        
+        // Normalize values for gravity (usually around 1.0)
+        const sensitivity = 0.05;
+        gravity.x = gamma * sensitivity;
+        gravity.y = beta * sensitivity;
+      }
+    };
+
+    if (gyroEnabled) {
+      window.addEventListener('deviceorientation', handleOrientation);
+    }
+
     return () => {
       Runner.stop(runner);
       Engine.clear(engine);
       Events.off(engine, 'afterUpdate', updateState);
+      window.removeEventListener('deviceorientation', handleOrientation);
       if (mouseConstraint.mouse.element) {
         mouseConstraint.mouse.element.removeEventListener("mousedown", (mouse as any).mousedown);
         mouseConstraint.mouse.element.removeEventListener("mousemove", (mouse as any).mousemove);
@@ -129,7 +177,7 @@ const GravityMode = () => {
         mouseConstraint.mouse.element.removeEventListener("touchend", (mouse as any).mouseup);
       }
     };
-  }, []);
+  }, [gyroEnabled]);
 
   return (
     <div 
@@ -137,6 +185,16 @@ const GravityMode = () => {
       className="absolute inset-0 overflow-hidden pointer-events-auto z-10"
       style={{ touchAction: 'none' }}
     >
+      {/* Gyroscope Toggle Button */}
+      <button 
+        onClick={toggleGyro}
+        className={`absolute top-4 right-4 z-30 px-3 py-1.5 rounded-full text-[12px] font-medium transition-all ${
+          gyroEnabled ? 'bg-black text-white' : 'bg-white/80 backdrop-blur-sm text-black border border-black/10'
+        }`}
+      >
+        {gyroEnabled ? 'Gyro On' : 'Enable Gyro'}
+      </button>
+
       {bodies.map(body => (
         <div
           key={body.id}
