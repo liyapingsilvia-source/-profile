@@ -46,44 +46,42 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-[#f8f8f8] p-4">
-      <div className="w-[390px] h-[844px] bg-white text-black font-sans border border-gray-100 shadow-2xl relative overflow-hidden flex flex-col rounded-[44px]">
-        <div className="flex-1 overflow-y-auto pb-20 scrollbar-hide">
-          {currentScreen === 'profile' ? <ProfileScreen /> : null}
-        </div>
+    <div className="w-[390px] h-[844px] bg-white text-black font-sans mx-auto border border-gray-100 shadow-2xl relative overflow-hidden flex flex-col rounded-[44px]">
+      <div className="flex-1 overflow-y-auto pb-20 scrollbar-hide">
+        {currentScreen === 'profile' ? <ProfileScreen /> : null}
+      </div>
 
         {/* Bottom Nav */}
         <nav className="absolute bottom-0 left-0 w-full bg-white pt-2 pb-6 flex items-center z-50 border-t border-gray-100">
-          {bottomNavItems.map((item) => {
-            const isActive = currentScreen === item.id;
-            if (item.isSpecial) {
-              return (
-                <div key={item.id} className="flex-1 flex justify-center relative group cursor-pointer">
-                  <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M46.8487 27.577C47.0504 24.8611 47.0504 23.1341 46.8487 20.4182C45.9707 8.60136 32.3588 9.77504 24 9.77503V38.2201C32.3588 38.2201 45.9707 39.3938 46.8487 27.577Z" fill="#FA2D6C"/>
-                    <path d="M1.15134 27.577C0.949553 24.8611 0.949553 23.1341 1.15134 20.4182C2.0293 8.60136 15.6412 9.77504 24 9.77503V38.2201C15.6412 38.2201 2.0293 39.3938 1.15134 27.577Z" fill="#20D5EC"/>
-                    <path d="M5.45955 18.1785C5.89014 12.2475 10.9513 10.2831 15.9716 9.90886C21.317 9.51036 26.6846 9.51036 32.0299 9.90886C37.0503 10.2831 42.1114 12.2475 42.542 18.1785C42.8475 22.3857 42.8475 25.6095 42.542 29.8167C42.1114 35.7477 37.0503 37.7121 32.0299 38.0863C26.6846 38.4848 21.317 38.4848 15.9716 38.0863C10.9513 37.7121 5.89014 35.7477 5.45955 29.8167C5.15411 25.6095 5.15411 22.3857 5.45955 18.1785Z" fill="black"/>
-                    <path d="M24 18V30" stroke="white" strokeWidth="3" strokeLinecap="round"/>
-                    <path d="M18 24L30 24" stroke="white" strokeWidth="3" strokeLinecap="round"/>
-                  </svg>
-                </div>
-              );
-            }
+        {bottomNavItems.map((item) => {
+          const isActive = currentScreen === item.id;
+          if (item.isSpecial) {
             return (
-              <button key={item.id} onClick={() => setCurrentScreen(item.id)} className={`flex-1 flex flex-col items-center gap-1 cursor-pointer ${isActive ? 'text-black' : 'text-gray-400'}`}>
-                <div className="relative">
-                  {isActive && item.activeIcon ? (
-                    <item.activeIcon className="w-6 h-6" />
-                  ) : (
-                    <item.icon className="w-6 h-6" />
-                  )}
-                </div>
-                <span className="text-[10px]">{item.label}</span>
-              </button>
+              <div key={item.id} className="flex-1 flex justify-center relative group cursor-pointer">
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M46.8487 27.577C47.0504 24.8611 47.0504 23.1341 46.8487 20.4182C45.9707 8.60136 32.3588 9.77504 24 9.77503V38.2201C32.3588 38.2201 45.9707 39.3938 46.8487 27.577Z" fill="#FA2D6C"/>
+                  <path d="M1.15134 27.577C0.949553 24.8611 0.949553 23.1341 1.15134 20.4182C2.0293 8.60136 15.6412 9.77504 24 9.77503V38.2201C15.6412 38.2201 2.0293 39.3938 1.15134 27.577Z" fill="#20D5EC"/>
+                  <path d="M5.45955 18.1785C5.89014 12.2475 10.9513 10.2831 15.9716 9.90886C21.317 9.51036 26.6846 9.51036 32.0299 9.90886C37.0503 10.2831 42.1114 12.2475 42.542 18.1785C42.8475 22.3857 42.8475 25.6095 42.542 29.8167C42.1114 35.7477 37.0503 37.7121 32.0299 38.0863C26.6846 38.4848 21.317 38.4848 15.9716 38.0863C10.9513 37.7121 5.89014 35.7477 5.45955 29.8167C5.15411 25.6095 5.15411 22.3857 5.45955 18.1785Z" fill="black"/>
+                  <path d="M24 18V30" stroke="white" strokeWidth="3" strokeLinecap="round"/>
+                  <path d="M18 24L30 24" stroke="white" strokeWidth="3" strokeLinecap="round"/>
+                </svg>
+              </div>
             );
-          })}
-        </nav>
-      </div>
+          }
+          return (
+            <button key={item.id} onClick={() => setCurrentScreen(item.id)} className={`flex-1 flex flex-col items-center gap-1 cursor-pointer ${isActive ? 'text-black' : 'text-gray-400'}`}>
+              <div className="relative">
+                {isActive && item.activeIcon ? (
+                  <item.activeIcon className="w-6 h-6" />
+                ) : (
+                  <item.icon className="w-6 h-6" />
+                )}
+              </div>
+              <span className="text-[10px]">{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
     </div>
   );
 }
